@@ -1,3 +1,3 @@
 # SpringBoot Basics-
 SOLVED QUESTIONS DAILY Consistency 
-Spring data JPA Codes in series 
+Circular Dependency and Optional Depencency 
