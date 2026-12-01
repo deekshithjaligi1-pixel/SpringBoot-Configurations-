@@ -27,3 +27,55 @@ public class QualifierController {
 		
 	}
 }
+
+-----------------------------------------------------------------------------------------
+
+package SpringBootPractice.service.Impl;
+
+import org.springframework.stereotype.Component;
+import componentScam.GreetingService;
+
+
+@Component("englishGreetingService")
+public class EnglishGreetingService implements GreetingService {
+
+	@Override
+	public String getGreeting() {
+		
+		return "Hello Greeting!";
+	}
+
+}
+---------------------------------------------------------------------------------------
+package SpringBootPractice.service.Impl;
+
+import org.springframework.stereotype.Component;
+import componentScam.GreetingService;
+
+
+@Component("hindiGreetingService")
+public class HindiGreetingService implements GreetingService{
+
+	@Override
+	public String getGreeting() {
+		
+		return "Namaste!";
+	}
+
+}
+-------------------------------------------------------------------------------------------------
+package SpringBootPractice.service.Impl;
+
+import org.springframework.stereotype.Component;
+
+import componentScam.GreetingService;
+
+@Component("spanishGreetingService")
+public class SpanishGreetingService implements GreetingService{
+
+	@Override
+	public String getGreeting() {
+		return "Helo";
+	}
+
+}
