@@ -1,0 +1,29 @@
+Understanding @Qualifier Annotation in Spring Boot
+The @Qualifier annotation is used to select a specific Spring bean when multiple beans implement the same interface.
+
+
+package SpringBootPractice.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+import componentScam.GreetingService;
+
+@RestController
+public class QualifierController {
+	
+	private final GreetingService greetingservice;
+	
+	@Autowired
+	public QualifierController(@Qualifier("hindiGreetingService") GreetingService greetingservice) {
+		this.greetingservice = greetingservice;
+	}  
+	
+	
+	@GetMapping("greeting/Qualifier")
+	public String getGreeting() {
+		return greetingservice.getGreeting();
+		
+	}
+}
