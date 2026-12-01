@@ -79,3 +79,10 @@ public class SpanishGreetingService implements GreetingService{
 	}
 
 }
+-------------------------------------------------------------------------------
+package componentScam;
+
+public interface GreetingService {
+	String getGreeting();
+}
+
