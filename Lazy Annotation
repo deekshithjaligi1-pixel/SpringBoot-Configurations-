@@ -122,6 +122,31 @@ public class GreetingServiceImpl implements GreetingService {
 
 ------------------------------------------------------------------------------------
 
+package SpringBootPractice.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import componentScam.GreetingService;
+
+@RestController
+public class PrimaryAnnotationController {
+	
+	private  GreetingService greetingService;
+	
+	@Autowired
+	public  PrimaryAnnotationController(GreetingService greetingService) {
+		this.greetingService = greetingService;
+	}
+	
+	
+	@GetMapping(path="primary/greeting")
+	public String getGreeting() {
+		return greetingService.getGreeting();
+		
+	}
+}
 
 
 
