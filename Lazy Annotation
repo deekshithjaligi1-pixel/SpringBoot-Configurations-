@@ -1,0 +1,68 @@
+/*
+ * Improed Startup Performance 
+ * Efficient Resource Management
+ * Reduced Memory Footprint 
+ * Flexibility in Bean Initialization
+ * Enhanced Debugging and Maintainance
+ * 
+ *
+ * in yaml files :
+ * spring:
+ *    main:
+ *      lazy-initialization:true
+ *      
+ * in properties
+ * spring.main.lazy-initialization=true
+ * 
+ * -------------------------------------------
+ * @Configuration
+ * public class AppConfig {
+ *   @Bean
+ *   @Lazy
+ *   public Expensive Object
+ *   expensiveObject() {
+ *     return new ExpensiveObject();
+ *       }
+ *   }
+ *   
+ *   
+ *   ------------------------------------------
+ *   
+ *   Lazy Initialization means Spring creates a Bean 
+ *   only when it is actually required, instead of 
+ *   creating it during application startup.
+ *   
+ *   
+ *   
+ *   
+ @Configuration
+ @Lazy
+public class HeavyConfiguration {
+
+    @Bean
+    public DataProcessor dataProcessor() {
+        return new DataProcessor();
+    }
+
+    @Bean
+    public AnalyticsService analyticsService() {
+        return new AnalyticsService();
+    }
+}
+ *   @Configuration
+- Indicates that this class contains Spring configuration.
+- Spring identifies this class to register and manage Beans.
+@Lazy
+- Enables lazy initialization.
+- Spring delays the creation of Beans defined in this configuration class.
+- Beans are created when they are first requested.
+@Bean
+- Tells Spring that the method returns an object that should be managed as a Spring Bean.
+- Spring manages its lifecycle.
+ *   
+ *   
+ *   
+ *   
+ *   
+ *   
+ * */
