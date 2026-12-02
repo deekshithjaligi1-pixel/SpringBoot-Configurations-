@@ -66,3 +66,87 @@ public class HeavyConfiguration {
  *   
  *   
  * */
+
+-------------------------------------------------------------------------------------------------------------------------
+package SpringBootPractice.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+import componentScam.GreetingService;
+
+@RestController
+public class QualifierAnnotationController {
+	
+	private final GreetingService greetingservice;
+	
+	@Autowired
+	public QualifierAnnotationController(@Lazy @Qualifier("englishGreetingService") GreetingService greetingservice) {
+		System.out.println("Initialazation :: "+this.getClass().getSimpleName());
+		this.greetingservice = greetingservice;
+	}  
+	
+	
+	@GetMapping("greeting/Qualifier")
+	public String getGreeting() {
+		return greetingservice.getGreeting();
+		
+	}
+}
+
+---------------------------------------------------------------------------------------------
+
+package componentScam;
+
+import org.springframework.context.annotation.Lazy;
+import org.springframework.context.annotation.Primary;
+import org.springframework.stereotype.Component;
+
+//@Component tells Spring to treat your class as a bean and automatically register it in the application context during component scanning. This makes the class available for dependency injection anywhere in your project.
+@Component
+@Primary
+public class GreetingServiceImpl implements GreetingService {
+	
+	public GreetingServiceImpl() {
+		System.out.println("Initialazation::"+this.getClass().getSimpleName());
+	}
+
+	@Override
+	public String getGreeting() {
+		return "Welcome to Backend Development Practice";
+	}
+	
+}
+
+------------------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
