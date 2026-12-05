@@ -1,0 +1,88 @@
+package BeanScopes.controller;
+
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import BeanScopes.service.GreetingService;
+
+
+@RestController
+public class ProtoTypeBeanScopeController {
+	
+	private ObjectProvider<GreetingService> greetingServiceObjectProvider;
+	
+	private final GreetingService greetingService1;
+	private final GreetingService greetingService2;
+	
+	@Autowired
+	public ProtoTypeBeanScopeController(@Qualifier("hindiGreetingService") GreetingService greetingService1,
+			                            @Qualifier("hindiGreetingService") GreetingService greetingService2) {
+		this.greetingService1 = greetingService1;
+		this.greetingService2 = greetingService2;
+	}
+	
+	
+	@GetMapping("prototype/hashCode")
+	public String getHashCode() {
+		GreetingService greetingService = greetingServiceObjectProvider.getObject();
+		return "HashCode of greetingService 1 :" +greetingService
+		      +"HashCode of greetingService 2 :"+greetingService.hashCode();
+	}
+
+}
+
+---------------------------------------------------
+package BeanScopes.service;
+
+public interface GreetingService {
+	 String getGreeting();
+}
+---------------------------------------------------
+
+package BeanScopes.service.Impl;
+
+import org.springframework.beans.factory.config.ConfigurableBeanFactory;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+
+@Component("hindiGreetingService")
+@Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
+public class HindiGreetingService implements BeanScopes.service.GreetingService{
+	private int count;
+	public HindiGreetingService() {
+		System.out.println("Initialazation ::"+this.getClass().getSimpleName());
+		count =0;
+	}
+
+	@Override
+	public String getGreeting() {
+		
+		return "Namaste! :"+(count++);
+	}
+
+}
+
+------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
