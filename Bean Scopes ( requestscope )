@@ -1,0 +1,64 @@
+package BeanScopes.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import BeanScopes.service.GreetingService;
+
+
+@RestController
+public class RequestScopeBeanController {
+	
+	private GreetingService greetingservice;
+	
+	@Autowired
+	public RequestScopeBeanController(@Qualifier("hindiGreetingService") GreetingService greetingservice)  {
+		this.greetingservice = greetingservice;
+	}
+	
+	@GetMapping("requestScope/hashCode")
+	public String getHashCode() {
+		return "HashCode of greetingService"+greetingservice+
+				", GreetingService "+greetingservice.getGreeting();
+	}
+
+}
+---------------------------------------------------------
+package BeanScopes.service;
+
+public interface GreetingService {
+	 String getGreeting();
+}
+------------------------------------------------------
+
+package BeanScopes.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import BeanScopes.service.GreetingService;
+
+
+@RestController
+public class RequestScopeBeanController {
+	
+	private GreetingService greetingservice;
+	
+	@Autowired
+	public RequestScopeBeanController(@Qualifier("hindiGreetingService") GreetingService greetingservice)  {
+		this.greetingservice = greetingservice;
+	}
+	
+	@GetMapping("requestScope/hashCode")
+	public String getHashCode() {
+		return "HashCode of greetingService"+greetingservice+
+				", GreetingService "+greetingservice.getGreeting();
+	}
+
+}
+
+----------------
