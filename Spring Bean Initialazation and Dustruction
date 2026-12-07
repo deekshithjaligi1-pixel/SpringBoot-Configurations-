@@ -1,0 +1,122 @@
+package BeanLifeCycle.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import BeanLifeCycle.service.GreetingService;
+
+@RestController
+public class GreetingController {
+	
+	private GreetingService greetingservice;
+	
+	@Autowired
+	public GreetingController(@Qualifier("englishGreetingService") GreetingService greetingservice) {
+		this.greetingservice = greetingservice;
+	}
+	
+	@GetMapping("english/greeting")
+	public String greeting() {
+		return greetingservice.getGreeting();
+	}
+
+}
+--------------------------------------------------------
+package BeanLifeCycle.service.Impl;
+
+
+import org.springframework.beans.factory.DisposableBean;
+import org.springframework.beans.factory.InitializingBean;
+import org.springframework.stereotype.Component;
+import BeanLifeCycle.service.GreetingService;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
+
+@Component("englishGreetingService")
+public class EnglishGreetingService implements GreetingService,InitializingBean,DisposableBean {
+	
+	public EnglishGreetingService() {
+		System.out.println("Initialazation ::"+this.getClass().getSimpleName());
+		
+	}
+	@Override
+	public String getGreeting() {	
+		return "Hello";
+	}
+	
+	@PostConstruct
+	public void initialazation() {
+		System.out.println("Post Construct called:"+this.getClass().getSimpleName());
+	}
+	
+	@PreDestroy
+	public void cleanup() {
+		System.out.println("Pre Destroy called :"+this.getClass().getSimpleName());
+	}
+	
+	@Override
+	public void afterPropertiesSet() throws Exception {
+		System.out.println("afterPropertiesSet called::"+this.getClass().getSimpleName());
+		
+	}
+	@Override
+	public void destroy() throws Exception {
+		System.out.println("destroyPropertiesSet called::"+this.getClass().getSimpleName());
+		
+	}
+
+}
+------------------------------------------------------------------------
+
+package BeanLifeCycle.service.Impl;
+
+import org.springframework.stereotype.Component;
+
+import BeanLifeCycle.service.GreetingService;
+
+@Component("hindiGreetingService")
+public class HindiGreetingService implements GreetingService{
+	
+	
+	public HindiGreetingService() {
+		System.out.println("Initialazation ::"+this.getClass().getSimpleName());
+		
+	}
+
+	@Override
+	public String getGreeting() {
+		
+		return "Namaste! :";
+	}
+
+}
+-------------------------------------------------------
+package BeanLifeCycle.service.Impl;
+
+
+
+import org.springframework.stereotype.Component;
+import BeanLifeCycle.service.GreetingService;
+
+@Component("spanishGreetingService")
+public class SpanishGreetingService implements GreetingService{
+	
+	public SpanishGreetingService() {
+		System.out.println("Initialazation ::"+this.getClass().getSimpleName());
+		}
+
+	@Override
+	public String getGreeting() {
+		return "Hello ";
+	}
+
+}
+-----------------------------------------------------
+package BeanLifeCycle.service;
+
+public interface GreetingService {
+	String getGreeting();
+}
+--------------------------------------
