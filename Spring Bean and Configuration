@@ -1,0 +1,125 @@
+package practiceCB.controller;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import practiceCB.service.GreetingService;
+
+@RestController
+public class GreetingServiceController {
+	
+	private GreetingService greetingservice;
+
+	@Autowired
+	public GreetingServiceController(@Qualifier("englishGreetingService") GreetingService greetingservice) {
+		this.greetingservice = greetingservice;
+	}
+	
+	@GetMapping("/englishGreeting/greeting")
+	public String greeting() {
+		return greetingservice.getGreeting();
+	}
+
+}
+----------------------------------------------------
+package practiceCB.service;
+
+
+public interface GreetingService {
+	String getGreeting();
+}
+----------------------------------------
+
+package practiceCB.service.Impl;
+
+
+import org.springframework.beans.BeansException;
+import org.springframework.beans.factory.BeanFactory;
+import org.springframework.beans.factory.BeanFactoryAware;
+import org.springframework.beans.factory.BeanNameAware;
+import org.springframework.beans.factory.DisposableBean;
+import org.springframework.beans.factory.InitializingBean;
+import org.springframework.stereotype.Component;
+
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
+import practiceCB.service.GreetingService;
+
+
+@Component("englishGreetingService")
+public class EnglishGreetingService implements GreetingService,InitializingBean,DisposableBean,BeanNameAware ,BeanFactoryAware{
+	
+	public EnglishGreetingService() {
+		System.out.println("Initialazation ::"+this.getClass().getSimpleName());
+		
+	}
+	
+	@Override
+	public String getGreeting() {
+		return "Hello World!";
+	}
+
+
+	
+	@PostConstruct
+	public void initialazation() {
+		System.out.println("Post Construct called:"+this.getClass().getSimpleName());
+	}
+	
+	@PreDestroy
+	public void cleanup() {
+		System.out.println("Pre Destroy called :"+this.getClass().getSimpleName());
+	}
+	
+	@Override
+	public void afterPropertiesSet() throws Exception {
+		System.out.println("afterPropertiesSet called::"+this.getClass().getSimpleName());
+		
+	}
+	@Override
+	public void destroy() throws Exception {
+		System.out.println("destroyPropertiesSet called::"+this.getClass().getSimpleName());
+	}
+
+	@Override
+	public void setBeanName(String name) {
+		System.out.println("setBeanName called ::"+this.getClass().getSimpleName()+"Bean Name:: "+name);		
+	}
+
+	@Override
+	public void setBeanFactory(BeanFactory beanFactory) throws BeansException {
+		System.out.println("Bean Factory called ::"+beanFactory.containsBean("greetingServiceImpl"));		
+	}
+
+// Let Go with different approach to create bean by removing @Component annotation 
+// from this class . what happen if we try to run application (server wont start )
+// why , Because the Greeting servicecontroller needs englishgreetingservice bean 
+
+
+} 
+------------------------------------------------
+package practiceCB.service.Impl;
+
+import org.springframework.stereotype.Component;
+
+
+//@Component tells Spring to treat your class 
+//as a bean and automatically register it in the
+//application context during component scanning. 
+//This makes the class available for dependency injection anywhere in your project.
+@Component
+public class GreetingServiceImpl implements practiceCB.service.GreetingService {
+	
+	public GreetingServiceImpl() {
+		System.out.println("Initialazation::"+this.getClass().getSimpleName());
+	}
+
+	@Override
+	public String getGreeting() {
+		return "Welcome DeekshithJ";
+	}
+}
+
+
+
