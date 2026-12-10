@@ -1,0 +1,213 @@
+package practiceCB.service;
+
+
+public interface GreetingService {
+	String getGreeting();
+}
+-------------------------------------------------
+package practiceCB.service.Impl;
+
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingClass;
+import org.springframework.stereotype.Component;
+
+import practiceCB.service.GreetingService;
+
+
+@Component("spanishGreetingService")
+//@ConditionalOnBean(name="englishGreetingService")
+//@ConditionalOnClass(name="practiceCB.service.Impl.HindiGreetingService")
+@ConditionalOnMissingClass(value="practiceCB.service.Impl.HindiGreetingService")
+public class SpanishGreetingService implements GreetingService{
+	
+	public SpanishGreetingService() {
+		System.out.println("Initialization ::"+this.getClass().getSimpleName());
+		System.out.println("Spanish Greeting Bean is created when Hindi Greeting Greeting Class is present ");
+	}
+
+	@Override
+	public String getGreeting() {
+		
+		return "Helo !";
+	}
+
+}
+-----------------------------------------------------------------------------
+package practiceCB.service.Impl;
+
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.stereotype.Component;
+import practiceCB.service.GreetingService;
+
+
+@Component("hindiGreetingService")
+//@ConditionalOnProperty(name="greeting.language",havingValue="hindi")
+@ConditionalOnExpression("'${greeting.language}'.equals('hindi')")
+public class HindiGreetingService implements GreetingService{
+	
+	public HindiGreetingService() {
+		System.out.println("Initialization :"+this.getClass().getSimpleName());
+	}
+
+	@Override
+	public String getGreeting() {
+		return "Nameste!";
+	}
+
+}
+-----------------------------------------------------------------------
+package practiceCB.service.Impl;
+
+import org.springframework.stereotype.Component;
+
+
+//@Component tells Spring to treat your class 
+//as a bean and automatically register it in the
+//application context during component scanning. 
+//This makes the class available for dependency injection anywhere in your project.
+@Component
+public class GreetingServiceImpl implements practiceCB.service.GreetingService {
+	
+	public GreetingServiceImpl() {
+		System.out.println("Initialazation::"+this.getClass().getSimpleName());
+	}
+
+	@Override
+	public String getGreeting() {
+		return "Welcome DeekshithJ";
+	}
+}
+----------------------------------------------------------------------
+
+package practiceCB.service.Impl;
+
+import org.springframework.beans.BeansException;
+import org.springframework.beans.factory.BeanFactory;
+import org.springframework.beans.factory.BeanFactoryAware;
+import org.springframework.beans.factory.BeanNameAware;
+import org.springframework.beans.factory.DisposableBean;
+import org.springframework.beans.factory.InitializingBean;
+import org.springframework.stereotype.Component;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
+import practiceCB.service.GreetingService;
+
+
+@Component("englishGreetingService")
+public class EnglishGreetingService implements GreetingService,InitializingBean,DisposableBean,BeanNameAware ,BeanFactoryAware{
+	
+	public EnglishGreetingService() {
+		System.out.println("Initialazation ::"+this.getClass().getSimpleName());
+		
+	}
+	
+	@Override
+	public String getGreeting() {
+		return "Hello World!";
+	}
+
+
+	
+	@PostConstruct
+	public void initialazation() {
+		System.out.println("Post Construct called:"+this.getClass().getSimpleName());
+	}
+	
+	@PreDestroy
+	public void cleanup() {
+		System.out.println("Pre Destroy called :"+this.getClass().getSimpleName());
+	}
+	
+	@Override
+	public void afterPropertiesSet() throws Exception {
+		System.out.println("afterPropertiesSet called::"+this.getClass().getSimpleName());
+		
+	}
+	@Override
+	public void destroy() throws Exception {
+		System.out.println("destroyPropertiesSet called::"+this.getClass().getSimpleName());
+	}
+
+	@Override
+	public void setBeanName(String name) {
+		System.out.println("setBeanName called ::"+this.getClass().getSimpleName()+"Bean Name:: "+name);		
+	}
+
+	@Override
+	public void setBeanFactory(BeanFactory beanFactory) throws BeansException {
+		System.out.println("Bean Factory called ::"+beanFactory.containsBean("greetingServiceImpl"));		
+	}
+}
+--------------------------------------------------------------------------------
+controller
+package practiceCB.controller;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import practiceCB.service.GreetingService;
+
+@RestController
+public class GreetingServiceController {
+	
+	private GreetingService greetingservice;
+
+	@Autowired
+	public GreetingServiceController(@Qualifier("englishGreetingService") GreetingService greetingservice) {
+		this.greetingservice = greetingservice;
+	}
+	
+	@GetMapping("/englishGreeting/greeting")
+	public String greeting() {
+		return greetingservice.getGreeting();
+	}
+
+}
+----------------------------------------------------
+
+package practiceCB.config;
+
+import org.springframework.context.annotation.Condition;
+import org.springframework.context.annotation.ConditionContext;
+import org.springframework.context.annotation.Conditional;
+import org.springframework.core.type.AnnotatedTypeMetadata;
+import org.springframework.stereotype.Component;
+
+
+@Component
+@Conditional(GreetingServiceImplCondition.class)
+public class GreetingServiceImplCondition implements Condition{
+
+	@Override
+	public boolean matches(ConditionContext context, AnnotatedTypeMetadata metadata) {
+		String property = context.getEnvironment().getProperty("special.greeting.enabled");
+		return "true".equalsIgnoreCase(property);
+	}
+
+}
+
+--------------------------------------------------------------------------------
+package practiceCB.config;
+
+import org.springframework.beans.factory.config.ConfigurableBeanFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Scope;
+import practiceCB.service.GreetingService;
+import practiceCB.service.Impl.EnglishGreetingService;
+
+@Configuration
+public class Greetingserviceconfig {
+	
+	@Bean
+	@Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
+	@ConditionalOnMissingBean(EnglishGreetingService.class)
+	public GreetingService englishGreetingService() {
+		System.out.println("EnglishGreetingService ben is created by bean annotation");
+		return new EnglishGreetingService();
+	}
+}
+-----------------------------------------------------
