@@ -1,0 +1,226 @@
+
+/* @ConditionalOnProperty
+ * You can also use of the @ConditionalOnProperty annotation in conjunction
+ * With the @Bean annotation , and it works in a similar  way . This allows you to 
+ * conditionally create beans directly within your configuration classes.
+ * */
+
+/* @ConditionalOnMissingBean
+ * 
+ * 
+ * */
+
+/*@ConditionalOnBean
+ * This annotation allows us to create a bean only if a specific bean ( or )
+ * set of beans is already present in the Spring application context.
+ * Its a greate way to setup dependencies between beans ensuring only certain beans are only 
+ * created when their prerequesties are met.
+ * 
+ * Suppose I nned to create spanish Greeting Service bean only when the 
+ * English Greeting Service is present in spring application context.
+ * 
+ * This is where the at conditional on bean annotation comes in handy
+ * ( Spanish Greeting Service is only created only when English GreetingService exists.
+ * 
+ * */
+
+
+/*@ConditionalOnClass
+ * This annotation allows us to create a bean only if a specific class is present 
+ * on the class path . particularly useful for enabling features or configurations based on the presence of Third Party libraries .
+ * example :: imagine you want to create a database service bean .
+ * onnly if the certain database driver class is available.
+ * With  at Conditional on class .you can instruct Spring to check fro the presence of this class 
+ * before creating a bean . If calls isnt found the bean wont be created ensuring your loads components
+ * that can acually use.
+ * if Your application can work with multiple types of databases, 
+ * you can use a conditional on class to configure specific databases services 
+ * based on the drivers are present in the class path. this makes your application more flexible and adatable to different 
+ * environments and Configurations .
+ * 
+ * Example : Suppose I want to create a Spanish GreetingService being only if the Hindi Greeting Service class
+ * is present in application .
+ * 
+ * */
+
+
+/*@ConditionalOnMissingClass
+ * This annotation allows us to create bean only if a specific class is not present 
+ * on the class  on the class path. Its is useful for providing alternative  confiurations or Beans when certain
+ * classes or libraries are absent 
+ * 
+ * Example : You have a feature in your app that relies on the specific cloud service library for  storage
+ * such as Amazon S3 if S3 library is not available , you wont be provide a fallback local storage service instead.
+ * By using the add conditional on missing class annotation .
+ * You can ensure that your application switches to the local Storage service when the S3 library is absent 
+ * 
+ * 
+ * -- We can see in the logs , Spanish Greetingservice is not created because the
+ * Hindi GreetingService is present in Application so @ConditionalOnMissingClass is working as expected .
+ * preventing the creation of spanish Greeting service bean when the Hindi greeting service class is available.
+ * 
+ * 
+ * 
+ * 
+ * -- after HindinGreetingService1 SpanishGreeting service is created because the Hindi greeting service one class is 
+ * not present in our application. ( @ConditionalMissingClass is working ) perfectly .
+ *  * Allowing spanish greeting service is created. when specified calss is absent.
+ * 
+ * */
+
+
+
+/*@ConditionalOnExpression
+ * This Condition allows us to Bean based on the evaluation of SBL
+ * Spring Expression Language 
+ * 
+ * Its a powerful tools for adding more complex conditional logic to our bean creation process
+ * When Condition greetingService is not met application.properties=hindi
+ * 
+ * */
+
+/*
+ * @Conditional
+ * This allows us to create custom conditions for bean creation
+ * providing high degree of Flexibility and control  over the bean lifecycle 
+ * 
+ * 
+ * By Implementing condition interface we can define complex logic that 
+ * determines and whether a bean should be created . This is useful when the build in 
+ * conditional annotations like at  property or at conditional on Class
+ * dont cover you specific needs 
+ * 
+ * 
+ * */
+
+
+/*@ConditionalOnJava
+ * For Example : @ConditionalOnJava(JavaVersion.EIGHT)
+ * @ConditionalOnWebApplication
+ * 
+ * @ConditionalOnNotWebApplication
+ * 
+ * @ConditionalOnResource
+ * For Example : @ConditionalOnResource(resource="classpath:important-resource.txt")
+ * 
+ * @ConditionalOnCloudPlatform
+ * For Example : @ConditionalOnCloudPaltform(CloudPlatform.KUBERNETES)
+ * 
+ * @ConditionalOnSingleCandidate
+ * For Example : @ConditionalOnSingleCandidate(GreetingService.class)
+ * 
+ * 
+ * */
+
+/* CombiningConditional Annotations
+ * When gievn 2 or more Conditional rea qualified
+ * 
+ * 
+ * */
+    -------------------------------------
+    
+// Let Go with different approach to create bean by removing @Component annotation 
+// from this class . what happen if we try to run application (server wont start )
+// why , Because the Greeting servicecontroller needs englishgreetingservice bean 
+// Lets solve this problem by creating for English Greeting Service using Java Configuration 
+// lets create a new package called config this package consists of all Java Based Configuration 
+
+	
+// Create a new class greeting service config this class will be center peice of our  java based configuration
+// well define beans for Our Configuratiom
+	
+	
+// Let Define this class with 
+// @Configuration tell Spring that this class contains one or more  bean
+// definitions , which will be managed by the Spring Container. Especially ,it 
+// transforms our class into a source of bean definatios , making it a key part of our java-based configuration setup
+	
+	
+	
+	/*
+	 * 
+	 * Wc can change the scope of Our bean using @Scope annotation  this allows us 
+	 * to specify  any other scope supproted bt Spring.
+	 * lets annotate @Bean
+	 * */
+	
+/*
+ * @PreDestroy
+ * Yes. When the Spring ApplicationContext is closed 
+ * gracefully, Spring invokes the @PreDestroy method
+ *  on managed singleton beans before destroying them.
+ *  its also defines Spring managing life cycle methods
+ */
+	
+	/*
+	 * We Know , Spring doesn't call @Predestroy method for prototype scope beans 
+	 * this is because Spring Only manages the destruction life cycle of Singleton beans 
+	 * 
+	 * 
+	 * Lets Start this application by checking logs When Stop the application.
+	 * Our Predestroy method is not called this means Beans Creating a Bean annotation spring manages the Bean's lifecycle 
+	 * properly according to its scope
+	 * 
+	 */
+	
+	/*
+	 * 
+	 * (When Should we use @Bean annotation )
+	 * Complex Bean Definations
+	 * External liberaries ( third libraries ex: configuring AWS beans for S3 client or Secrets managers 
+	 * Multiple Instances (if we nned same type we different Configuration Bean methods can help manage this efficiently)
+	 * Legacy Code 
+	 * Programmatic Configuration
+	 * 
+	 * */
+  --------------------------------------------------------------------
+  
+/* ConditionContext context
+ * It provides access to the current state of the application context ,'
+ * including environment properties , bean definations , and resourse loaders.
+ * 
+ * Its allows us to check various aspects of the application context to make decision
+ * 
+ */
+
+ /* AnnotatedTypeMetaData metadata
+ * This provides access to the annoations and metadata of the class or method 
+ * where the condition is applied . We can use this to inspect any annotations or 
+ * meta datapresent on the bean definations 
+ * 
+ * 
+ * 
+ * ---add custom logic
+ * 
+ * 
+ * 
+ */
+
+/*
+ * GreetingServiceImpl is created .This time true when Spring Detected special.greeting.enabled property is true.
+ * 
+ * Custom condition is working as expected.
+ */
+---------------------------------------------
+
+// @Bean annotation tells Spring thatt this method will return 
+// an Object that should be registered as a bean in the 
+// Spring application context
+
+/*
+ * if we don't specify Bean name Spring Uses Method name as bean name
+ * so in this case bean name id EnglishGreetingService 
+ * 
+ * What if we want another Bean name like ("englishGreetingService1 or englishGreetingService1")we specify
+ * Bean name as paramater  inside bean annotation 
+ *
+ */
+
+/*
+ *  We Didn't specify any scope for our bean it's Default to singletion scope .
+ *  Lets Specify This with ProtoTypeSCOPE.
+ *  
+ *  
+ */
+
+
