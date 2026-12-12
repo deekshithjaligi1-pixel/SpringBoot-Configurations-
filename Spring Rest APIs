@@ -1,0 +1,295 @@
+package SpringWeb.RESTAPI.controller;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RestController;
+import SpringWeb.RESTAPI.model.Employee;
+
+@RestController
+public class Controller {
+	
+	
+	
+	@GetMapping(path="hello2" , produces=MediaType.TEXT_PLAIN_VALUE)
+	public ResponseEntity<String> sayHello2() {
+		return new ResponseEntity<>("Hello2",HttpStatus.OK);
+	}
+	
+	
+	@GetMapping(path="hello1" , produces=MediaType.TEXT_PLAIN_VALUE)
+	public String sayHello1() {
+		return "hello1";
+	}
+	
+	@RequestMapping(method=RequestMethod.GET, path="hello" , produces=MediaType.TEXT_PLAIN_VALUE)
+	public String sayHello() {
+		return "hello";
+	}
+	
+	
+
+	
+}
+
+
+/*
+ * JSON or JavaScript Object Notaion , is a ligthweight data interchange format , its 
+ * easy for humans to read , write and its easy for machines to parse and generate . JSON
+ * is primarly used to transmit data in web applications.
+ * 
+ * XML or eXtreme MarkUp Lnaguage , is a markup Langage that defines
+ * rules for encoding documents in a format that is both human-readable and machine readable .XML is designed lto store and 
+ * transport data.
+ * 
+ * 
+ */
+
+
+//  --------------------------------------------------------------------
+
+
+/*
+ * 1. @RestController
+- Tells Spring Boot that this class handles HTTP requests.
+- It returns data directly as an HTTP response.
+2. public class Controller
+- Creates a Java class named Controller.
+- We write our API methods inside this class.
+3. @RequestMapping
+
+Used to map an HTTP request to a Java method.
+
+It contains three important properties:
+
+A. method = RequestMethod.GET
+- Specifies the HTTP method.
+- GET is used to retrieve data from the server.
+B. path = "hello"
+- Specifies the URL path.
+- We access this API using /hello.
+C. produces = MediaType.TEXT_PLAIN_VALUE
+- Specifies the response data format.
+- TEXT_PLAIN_VALUE means the server returns plain text.
+4. public String sayHello()
+- Creates a method named sayHello().
+- It returns a String value.
+5. return "hello";
+- Sends the text "hello" back to the client as the HTTP response body.
+ */
+----------------------------------------------------------------------------------------
+package SpringWeb.RESTAPI.controller;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import SpringWeb.RESTAPI.model.Employee;
+import SpringWeb.RESTAPI.service.EmployeeService;
+
+
+@RestController
+@RequestMapping("employee")
+public class EmployeeController {
+	
+	private final EmployeeService employeeService;
+	
+	@Autowired
+	public EmployeeController(EmployeeService employeeService) {
+		this.employeeService = employeeService;
+	}
+	
+	@GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+	public ResponseEntity<List<Employee>> getEmployees() {
+		List<Employee> employees = employeeService.getEmployees();
+		
+		return new ResponseEntity<>(employees,HttpStatus.OK);
+		
+	}
+	
+	@GetMapping(path="{employeeId}",produces = MediaType.APPLICATION_JSON_VALUE)
+	public ResponseEntity<Employee> getEmployee(@PathVariable(name="employeeId") long employeeId) {
+		Employee employee = employeeService.getEmployee(employeeId); 
+		return new ResponseEntity<>(employee,HttpStatus.OK);
+		
+	}
+	
+}
+
+-------------------------------------------------------------------------------
+package SpringWeb.RESTAPI.enums;
+
+public enum Department {
+	DEVELOPER,
+	QA,
+	HR
+}
+---------------------------------------------------
+package SpringWeb.RESTAPI.model;
+
+import java.util.Date;
+import SpringWeb.RESTAPI.enums.Department;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.Builder;
+import lombok.Data;
+
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@Data
+public class Employee {
+	private long employeeId;
+	private String employeeName;
+	private int age;
+	private Date joiningDate;
+	private Department department;
+
+}
+-------------------------------------------------
+package SpringWeb.RESTAPI.service;
+
+import java.util.List;
+
+import SpringWeb.RESTAPI.model.Employee;
+
+public interface EmployeeService {
+	
+	List<Employee> getEmployees();
+	
+	Employee getEmployee(long employeeId);
+}
+------------------------------------------------
+package SpringWeb.RESTAPI.service.Impl;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import org.springframework.stereotype.Service;
+import SpringWeb.RESTAPI.enums.Department;
+import SpringWeb.RESTAPI.model.Employee;
+import SpringWeb.RESTAPI.service.EmployeeService;
+
+@Service
+public class EmployeeServiceImpl implements EmployeeService{
+	
+	private final Map<Long,Employee> employeeMap;
+	
+	public EmployeeServiceImpl() {
+		
+		employeeMap = new HashMap<>();
+		
+		Employee employee1 = Employee.builder()
+				.employeeId(1L)
+				.employeeName("Deekshith J")
+				.age(22)
+				.joiningDate(new Date())
+				.department(Department.DEVELOPER)
+				.build();
+		
+		Employee employee2 = Employee.builder()
+				.employeeId(2L)
+				.employeeName("AryaMan")
+				.age(24)
+				.joiningDate(new Date())
+				.department(Department.QA)
+				.build();
+		
+		Employee employee3 = Employee.builder()
+				.employeeId(3L)
+				.employeeName("Snehith")
+				.age(32)
+				.joiningDate(new Date())
+				.department(Department.HR)
+				.build();
+		
+		employeeMap.put(employee1.getEmployeeId(), employee1);
+		employeeMap.put(employee2.getEmployeeId(), employee2);
+		employeeMap.put(employee3.getEmployeeId(), employee3);
+		
+	}
+	
+		
+
+	
+	@Override
+	public List<Employee> getEmployees() {
+		return new ArrayList<>(employeeMap.values());
+	}
+
+	@Override
+	public Employee getEmployee(long employeeId) {
+		return employeeMap.get(employeeId);
+	}
+	
+	
+	
+}
+---------------------------------------------------------------
+package SpringWeb.RESTAPI.service;
+
+import java.util.List;
+
+import SpringWeb.RESTAPI.model.Employee;
+
+public interface EmployeeService {
+	
+	List<Employee> getEmployees();
+	
+	Employee getEmployee(long employeeId);
+}
+---------------------------
+package SpringWeb.RESTAPI;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class RestapiApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(RestapiApplication.class, args);
+	}
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
